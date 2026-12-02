@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c19">
+  <meta name="description" content="Your private baccarat table. Place your chips, peel your cards, and play at your own pace.">
+  <title>Baccy — Your private table</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='20' fill='%23182720'/%3E%3Ctext x='40' y='58' text-anchor='middle' font-size='55' fill='%23dbbe7f'%3E♠%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/games.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Baccy home"><span class="brand-mark">♠</span><span>BACCY<small>THE PRIVATE TABLE</small></span></a>
+    <nav class="game-nav" aria-label="Choose a game"><a href="/" aria-current="page">Baccarat</a><a href="/holdem.html">Heads-Up Hold’em</a><a href="/blackjack.html">Blackjack</a><a href="/switchyard.html">Switchyard</a></nav>
+    <div class="table-tools">
+      <button class="quiet-button" id="rules-button">Rules &amp; payouts</button>
+      <button type="button" class="quiet-button" id="reset-tables-button" aria-label="Reset all games">Reset</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="table-heading"><div><span class="eyebrow">MAKE YOURSELF AT HOME</span><h1>A little suspense. <em>All yours.</em></h1></div><div class="variant-tag">SUPER SIX <span>NO COMMISSION</span></div></div>
+    <section class="casino-table" aria-label="Baccarat table">
+      <div class="felt-inner">
+        <div class="table-topline"><span id="shoe-label">8-DECK SHOE</span><span class="table-wordmark">B A C C A R A T</span><span id="round-label">HAND 001</span></div>
+        <div class="hands">
+          <section class="hand player-hand" aria-label="Player hand"><div class="hand-heading"><h2>PLAYER</h2><span class="hand-total" id="player-total">—</span></div><div class="cards" id="player-cards"></div></section>
+          <div class="table-emblem" aria-hidden="true"><span>♠</span><small>B</small></div>
+          <section class="hand banker-hand" aria-label="Banker hand"><div class="hand-heading"><h2>BANKER</h2><span class="hand-total" id="banker-total">—</span></div><div class="cards" id="banker-cards"></div></section>
+        </div>
+        <div class="round-message" aria-live="polite"><span id="status-kicker">THE TABLE IS YOURS</span><h2 id="status-title">Place your chips.</h2><p id="status-detail">Choose a chip below, then tap a betting area.</p></div>
+        <div class="betting-layout">
+          <div class="side-bets player-sides">
+            <button class="bet-zone side-zone player-zone" data-bet="playerPair"><span>PLAYER PAIR</span><small>11:1</small><b class="bet-amount"></b></button>
+            <button class="bet-zone side-zone dragon-zone" data-bet="playerDragon"><span><i aria-hidden="true">✦</i> DRAGON BONUS</span><small>PLAYER · UP TO 30:1</small><b class="bet-amount"></b></button>
+          </div>
+          <div class="side-bets banker-sides">
+            <button class="bet-zone side-zone dragon-zone" data-bet="bankerDragon"><span><i aria-hidden="true">✦</i> DRAGON BONUS</span><small>BANKER · UP TO 30:1</small><b class="bet-amount"></b></button>
+            <button class="bet-zone side-zone banker-zone" data-bet="bankerPair"><span>BANKER PAIR</span><small>11:1</small><b class="bet-amount"></b></button>
+          </div>
+          <button class="bet-zone main-zone player-zone" data-bet="player"><span>PLAYER</span><small>PAYS 1:1</small><b class="bet-amount"></b></button>
+          <div class="center-bets"><button class="bet-zone tie-zone" data-bet="tie"><span>TIE</span><small>8:1</small><b class="bet-amount"></b></button><button class="bet-zone six-zone" data-bet="superSix"><span>SUPER <strong>6</strong></span><small>12:1</small><b class="bet-amount"></b></button></div>
+          <button class="bet-zone main-zone banker-zone" data-bet="banker"><span>BANKER</span><small>PAYS 1:1 · WIN ON 6 PAYS 1:2</small><b class="bet-amount"></b></button>
+        </div>
+        <div class="felt-caption">PLAYER & BANKER PUSH ON A TIE <span>◆</span> NATURAL 8 OR 9 STANDS</div>
+      </div>
+    </section>
+
+    <section class="control-dock" aria-label="Betting controls">
+      <div class="wallet"><span class="eyebrow">SHARED BANKROLL</span><div><strong id="bankroll">$1,000.00</strong><button id="bankroll-button" class="edit-button" aria-label="Edit bankroll">Edit</button></div><small id="available">$1,000.00 available</small></div>
+      <div class="chip-controls"><div class="chip-rack" id="chip-rack" role="group" aria-label="Select chip value"></div><div class="bet-tools"><button id="undo-button">Undo</button><button id="clear-button">Clear</button><span></span><button id="repeat-button">Rebet</button><button id="double-button">Double</button></div></div>
+      <div class="deal-controls"><div class="wager-label"><span>TOTAL BET</span><strong id="total-bet">$0.00</strong></div><button class="primary-button" id="deal-button">Deal hand <span aria-hidden="true">♠</span></button><button id="quick-reveal" class="text-button" hidden>Reveal all cards</button></div>
+    </section>
+
+    <section class="bottom-panel">
+      <div class="history-panel"><div class="section-label"><h2>THE SHOE SO FAR</h2><div class="history-key"><span class="p-key">P <b id="player-count">0</b></span><span class="b-key">B <b id="banker-count">0</b></span><span class="t-key">T <b id="tie-count">0</b></span></div></div><div id="history" class="history-grid" aria-label="Recent hand results"></div></div>
+      <div class="session-panel">
+        <div class="session-totals">
+          <div><span class="eyebrow">GAME TOTAL</span><strong id="game-net">$0.00</strong></div>
+          <div><span class="eyebrow">SESSION TOTAL</span><strong id="session-net">$0.00</strong></div>
+        </div>
+        <button id="shoe-button" class="text-button">Shuffle a new shoe</button>
+      </div>
+    </section>
+    <footer><span>Take your time. The next card can wait.</span><span>8 decks <i>·</i> Play money only <i>·</i> Saved on this browser</span></footer>
+  </main>
+
+  <dialog id="peel-dialog" class="peel-dialog">
+    <button class="dialog-close" data-close="peel-dialog" aria-label="Return to table">×</button>
+    <span class="eyebrow" id="peel-label">PLAYER · CARD 1</span><h2>Make it a slow reveal.</h2>
+    <p>Drag inward from any corner or side.</p>
+    <div class="squeeze-wrap"><div id="squeeze-card" class="squeeze-card" tabindex="0" role="button" aria-label="Peel card. Drag inward from any corner or side or press Enter to reveal.">
+      <div id="squeeze-face" class="card-face" aria-hidden="true"></div><div class="card-back"><div class="back-frame"><span>♠</span><small>BACCY</small></div></div>
+      <div class="peel-guides" aria-hidden="true"><span>⌜</span><span>─</span><span>⌝</span><span>│</span><span>│</span><span>⌞</span><span>─</span><span>⌟</span></div>
+    </div></div>
+    <div class="peel-progress" aria-hidden="true"><span id="peel-progress"></span></div><button id="flip-button" class="quiet-button">Quick reveal <kbd>Enter</kbd></button>
+  </dialog>
+
+  <dialog id="bankroll-dialog" class="settings-dialog"><button class="dialog-close" data-close="bankroll-dialog" aria-label="Close bankroll editor">×</button><span class="eyebrow">YOUR CHIPS, YOUR CALL</span><h2>Set your bankroll.</h2><p>This balance is shared across all games. Game Total and Session Total reflect game results.</p><form id="bankroll-form"><label for="bankroll-input">Bankroll in dollars</label><div class="money-input"><span>$</span><input id="bankroll-input" type="number" min="0" max="1000000" step="0.01" required></div><p id="bankroll-error" class="form-error" role="alert"></p><button class="primary-button" type="submit">Save bankroll</button></form></dialog>
+
+  <dialog id="rules-dialog" class="rules-dialog"><button class="dialog-close" data-close="rules-dialog" aria-label="Close rules">×</button><span class="eyebrow">KNOW YOUR TABLE</span><h2>The finer points.</h2><p>Eight-deck, no-commission baccarat. Closest to 9 wins. Aces count as 1, tens and face cards as 0; only the last digit of a hand’s sum counts.</p><div class="rules-columns"><section><h3>Main & side bets</h3><table><thead><tr><th>Winning bet</th><th>Profit</th></tr></thead><tbody><tr><td>Player</td><td>1:1</td></tr><tr><td>Banker</td><td>1:1</td></tr><tr><td>Banker wins with 6</td><td>1:2</td></tr><tr><td>Tie</td><td>8:1</td></tr><tr><td>Player / Banker Pair</td><td>11:1</td></tr><tr><td>Super Six</td><td>12:1</td></tr></tbody></table><p>Player and Banker main bets push on any tie. A pair means matching ranks in the first two cards. Super Six wins when Banker wins with a total of 6, with either two or three cards.</p></section><section><h3>Dragon Bonus</h3><table><thead><tr><th>Your selected hand</th><th>Profit</th></tr></thead><tbody><tr><td>Natural win</td><td>1:1</td></tr><tr><td>Natural tie</td><td>Push</td></tr><tr><td>Wins by 9 / 8 / 7</td><td>30 / 10 / 6:1</td></tr><tr><td>Wins by 6 / 5 / 4</td><td>4 / 2 / 1:1</td></tr><tr><td>All other outcomes</td><td>Loss</td></tr></tbody></table><p>Natural wins take priority over the margin table. A natural is an initial two-card 8 or 9. Non-natural ties lose the Dragon Bonus bet.</p></section></div><h3>Dealing & peeling</h3><p>The first two cards go to Player and the next two go to Banker. Place chips on any betting area, then deal. Tap a face-down card and drag inward from any corner or side. The corner rank and suit appear when the peel is complete. Release early to let the back fall into place, or drag past the threshold and release to finish. Enter or Quick reveal turns over one card; Reveal all finishes the hand.</p><p>Any initial 8 or 9 stops both hands. Otherwise Player draws on 0–5. If Player stands, Banker draws on 0–5. If Player draws, Banker draws on 0–2; on 3 unless Player’s third card is 8; on 4 with 2–7; on 5 with 4–7; on 6 with 6–7. Banker stands on 7.</p><p>All odds show profit; winning stakes are also returned. Side bets settle independently and may be placed on their own. Bets lock after dealing. The cut leaves one deck. Once 52 or fewer cards remain, the next deal starts a new shoe. No burn card is used in this practice table.</p><p class="sources">Rule references: <a href="https://www.venetianlasvegas.com/resort/casino/table-games/how-to-play-baccarat.html" target="_blank" rel="noreferrer">The Venetian</a> · <a href="https://www.potawatomi.com/casino/table-games/how-to-play/baccarat" target="_blank" rel="noreferrer">Potawatomi</a> · <a href="https://wsgc.wa.gov/sites/default/files/2025-02/3187%20Baccarat%20-%20Approval%20Letter%20ETG%20%28updated%29signed_0.pdf" target="_blank" rel="noreferrer">Super Six reference</a></p></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

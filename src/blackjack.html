@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c19">
+  <meta name="description" content="Local play-money Blackjack with a six-deck shoe and the In-Between side bet.">
+  <title>Blackjack — Baccy</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/games.css">
+  <link rel="stylesheet" href="/holdem.css">
+  <link rel="stylesheet" href="/blackjack.css">
+  <script type="module" src="/blackjack-app.js"></script>
+</head>
+<body class="holdem blackjack">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Baccy home"><span class="brand-mark">♠</span><span>BACCY<small>THE PRIVATE TABLE</small></span></a>
+    <nav class="game-nav" aria-label="Choose a game">
+      <a href="/">Baccarat</a><a href="/holdem.html">Heads-Up Hold’em</a><a href="/blackjack.html" aria-current="page">Blackjack</a><a href="/switchyard.html">Switchyard</a>
+    </nav>
+    <div class="table-tools">
+      <details class="holdem-rules" id="blackjack-rules">
+        <summary class="quiet-button">Rules &amp; payouts</summary>
+        <div class="holdem-rules-panel">
+          <section class="payout-card trips" aria-labelledby="between-title">
+            <h3 id="between-title">In-Between</h3>
+            <table><thead><tr><th scope="col">Opening cards</th><th scope="col">Profit odds</th></tr></thead><tbody id="between-paytable"></tbody></table>
+          </section>
+          <p>The ranks run 2, 3, 4, 5, 6, 7, 8, 9, 10, J, Q, K, A. The dealer’s upcard must fall strictly inside the two opening ranks, unless all three cards match. A one-card spread means exactly one rank fits between your cards. For example, your 4 and 6 with a dealer 5 pays 10:1.</p>
+          <p>Only the original cards count for In-Between. The result is shown at the deal and any return is added when the round ends, even if you later surrender, split, or bust.</p>
+          <ul>
+            <li>The first two cards go to you. The third card is the dealer’s upcard and the fourth is the hole card.</li>
+            <li>Opening two-card blackjack pays 3:2. Other wins pay 1:1. A push returns the stake.</li>
+            <li>The dealer stands on all 17s, including soft 17, and checks for blackjack before player decisions.</li>
+            <li>Late surrender returns half the original main bet and is available as your first action, after the dealer checks.</li>
+            <li>Split equal-value cards up to four hands, including re-splitting aces. Split aces receive one card each and can only stand or re-split. Other split hands may double with two cards. A split 21 pays as a regular win.</li>
+            <li>Six decks. The cut card leaves one deck undealt. Choose New shoe between rounds to shuffle early. Insurance is off.</li>
+          </ul>
+        </div>
+      </details>
+      <button type="button" class="quiet-button" id="reset-tables-button" aria-label="Reset all games">Reset</button>
+    </div>
+  </header>
+  <main>
+    <div class="table-heading">
+      <h1>Blackjack</h1><div class="variant-tag">PLAY MONEY ONLY</div>
+    </div>
+    <section class="casino-table" aria-label="Blackjack table">
+      <div class="felt-inner">
+        <div class="card-layout">
+          <section class="bj-zone bj-dealer" aria-labelledby="dealer-label">
+            <div class="hand-heading"><h2 id="dealer-label">Dealer</h2></div>
+            <div class="bj-cards cards" id="dealer-cards"></div>
+            <p class="hand-description" id="dealer-total"></p>
+          </section>
+          <section class="bj-zone bj-player" aria-labelledby="player-label">
+            <div class="hand-heading"><h2 id="player-label">Your hands</h2></div>
+            <div id="player-hands" class="bj-hands"></div>
+          </section>
+        </div>
+        <div class="wager-and-actions">
+          <div class="bj-wagers" aria-label="Betting spots">
+            <button type="button" class="bet-zone" data-bet="main"><span>Blackjack</span><small>Blackjack pays 3:2</small><b class="bet-amount"></b></button>
+            <button type="button" class="bet-zone" data-bet="between"><span>In-Between</span><small>Optional · up to 30:1</small><b class="bet-amount"></b></button>
+          </div>
+          <section class="decision-panel" aria-label="Hand actions">
+            <div role="status"><h2 id="status-title">Place your bets</h2><p id="status-detail"></p><p id="side-status" hidden></p></div>
+            <div id="actions" class="action-buttons"></div>
+          </section>
+          <div class="shoe-tools">
+            <button type="button" class="quiet-button" id="new-shoe-button">New shoe</button>
+            <p class="shoe-caption" id="shoe-caption">Six decks · one deck cut off</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="control-dock" aria-label="Betting controls">
+      <div class="wallet"><span class="eyebrow">SHARED BANKROLL</span><div><strong id="bankroll">$1,000.00</strong><button type="button" id="bankroll-button" class="edit-button" aria-label="Edit bankroll">Edit</button></div><small id="available"></small></div>
+      <div class="chip-controls">
+        <div class="chip-rack" id="chip-rack" role="group" aria-label="Select chip value"></div>
+        <div class="bet-tools"><button type="button" id="undo-button">Undo</button><button type="button" id="clear-button">Clear</button><span></span><button type="button" id="repeat-button">Rebet</button><button type="button" id="double-button">Double</button></div>
+      </div>
+      <div class="wager-summary"><span class="eyebrow">ON THE TABLE</span><strong id="total-bet">$0.00</strong></div>
+    </section>
+    <section class="bottom-panel">
+      <div class="history-panel"><div class="section-label"><h2>RECENT HANDS</h2><span id="hand-count"></span></div><div id="history" class="holdem-history"></div></div>
+      <div class="session-panel">
+        <div class="session-totals">
+          <div><span class="eyebrow">GAME TOTAL</span><strong id="game-net">$0.00</strong></div>
+          <div><span class="eyebrow">SESSION TOTAL</span><strong id="session-net">$0.00</strong></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <dialog id="settlement" class="settlement" aria-labelledby="settlement-title">
+    <button type="button" class="dialog-close" data-close="settlement" aria-label="Close payouts">×</button>
+    <h2 id="settlement-title">Round payouts</h2>
+    <div class="result-scroll"><table><thead><tr><th>Bet</th><th>Stake</th><th>Returned</th><th>Net</th><th>Result</th></tr></thead><tbody id="settlement-rows"></tbody></table></div>
+  </dialog>
+  <dialog id="bankroll-dialog" class="settings-dialog" aria-labelledby="bankroll-title">
+    <button type="button" class="dialog-close" data-close="bankroll-dialog" aria-label="Close bankroll editor">×</button>
+    <h2 id="bankroll-title">Set your bankroll</h2>
+    <p>This balance is shared across all games. Game Total and Session Total reflect game results.</p>
+    <form id="bankroll-form">
+      <label for="bankroll-input">Bankroll in dollars</label>
+      <div class="money-input"><span>$</span><input id="bankroll-input" type="number" min="0" max="1000000" step="0.01" required></div>
+      <p id="bankroll-error" class="form-error" role="alert"></p>
+      <button class="primary-button" type="submit">Save bankroll</button>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

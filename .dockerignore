@@ -1,0 +1,6 @@
+.git
+.agent
+node_modules
+dist
+*.log
+artifacts

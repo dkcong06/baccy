@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c19"><meta name="description" content="A local Heads-Up Hold’em table with chip betting, Trips Plus, and Pocket Bonus.">
+  <title>Heads-Up Hold’em — Baccy</title>
+  <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/games.css"><link rel="stylesheet" href="/holdem.css">
+  <script type="module" src="/holdem-app.js"></script>
+</head>
+<body class="holdem">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Baccy home"><span class="brand-mark">♠</span><span>BACCY<small>THE PRIVATE TABLE</small></span></a>
+    <nav class="game-nav" aria-label="Choose a game"><a href="/">Baccarat</a><a href="/holdem.html" aria-current="page">Heads-Up Hold’em</a><a href="/blackjack.html">Blackjack</a><a href="/switchyard.html">Switchyard</a></nav>
+    <div class="table-tools">
+      <details class="holdem-rules" id="holdem-rules">
+        <summary class="quiet-button">Rules &amp; payouts</summary>
+        <div class="holdem-rules-panel">
+          <div id="holdem-paytables" class="holdem-paytables" aria-label="Paytables"></div>
+          <div id="rules-content"></div>
+        </div>
+      </details>
+      <button type="button" class="quiet-button" id="reset-tables-button" aria-label="Reset all games">Reset</button>
+    </div>
+  </header>
+  <main>
+    <div class="table-heading"><h1>Heads-Up <em>Hold’em</em></h1><div class="variant-tag">PLAY MONEY ONLY</div></div>
+    <section class="casino-table" aria-label="Heads-Up Hold’em table"><div class="felt-inner">
+      <div class="card-layout">
+        <section class="card-zone hand" aria-label="Dealer hand">
+          <div class="hand-heading"><h2>Dealer</h2></div>
+          <div id="dealer-cards" class="cards"></div>
+          <p class="hand-description" id="dealer-description"></p>
+        </section>
+        <section class="card-zone community-area" aria-label="Community cards">
+          <div class="hand-heading"><h2>Community</h2></div>
+          <div id="board-cards" class="cards board-cards"></div>
+          <div class="street-track"><span data-street="preflop">Preflop</span><span data-street="flop">Flop</span><span data-street="river">River</span><span data-street="showdown">Showdown</span></div>
+        </section>
+        <section class="card-zone hand player-hand" aria-label="Your hand">
+          <div class="hand-heading"><h2>Your hand</h2></div>
+          <div id="player-cards" class="cards"></div>
+          <p class="hand-description" id="player-description"></p>
+        </section>
+      </div>
+        <div class="wager-and-actions">
+          <div class="wager-layout" aria-label="Betting spots">
+            <button class="bet-zone spot-trips" data-bet="trips"><span>Trips<br>Plus</span><b class="bet-amount"></b></button>
+            <button class="bet-zone spot-pocket" data-bet="pocket"><span>Pocket<br>Bonus</span><b class="bet-amount"></b></button>
+            <button class="bet-zone spot-ante" data-bet="ante"><span>Ante</span><b class="bet-amount"></b></button>
+            <span class="wager-equals" aria-label="Equal to">=</span>
+            <button class="bet-zone spot-odds" data-bet="odds"><span>Odds</span><b class="bet-amount"></b></button>
+            <div class="bet-zone spot-play"><span>Play</span><b class="bet-amount" id="play-amount"></b></div>
+            <div class="play-schedule"><strong>Play bet</strong><span><b>3× / 4×</b> Preflop</span><span><b>2×</b> Flop</span><span><b>1×</b> River</span></div>
+          </div>
+          <section class="decision-panel" aria-label="Hand actions"><div aria-live="polite"><h2 id="status-title">Place your bets</h2><p id="status-detail"></p></div><div id="actions" class="action-buttons"></div></section>
+        </div>
+    </div></section>
+    <section class="control-dock" aria-label="Betting controls"><div class="wallet"><span class="eyebrow">SHARED BANKROLL</span><div><strong id="bankroll">$1,000.00</strong><button id="bankroll-button" class="edit-button" aria-label="Edit bankroll">Edit</button></div><small id="available"></small></div><div class="chip-controls"><div class="chip-rack" id="chip-rack" role="group" aria-label="Select chip value"></div><div class="bet-tools"><button id="undo-button">Undo</button><button id="clear-button">Clear</button><span></span><button id="repeat-button">Rebet</button><button id="double-button">Double</button></div></div><div class="wager-summary"><span class="eyebrow">ON THE TABLE</span><strong id="total-bet">$0.00</strong><small id="reserve-label">Play reserve: $0.00</small></div></section>
+    <section class="bottom-panel">
+      <div class="history-panel"><div class="section-label"><h2>RECENT HANDS</h2><span id="hand-count"></span></div><div id="history" class="holdem-history"></div></div>
+      <div class="session-panel">
+        <div class="session-totals">
+          <div><span class="eyebrow">GAME TOTAL</span><strong id="game-net">$0.00</strong></div>
+          <div><span class="eyebrow">SESSION TOTAL</span><strong id="session-net">$0.00</strong></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <dialog id="settlement" class="settlement" aria-labelledby="settlement-title"><button class="dialog-close" data-close="settlement" aria-label="Close hand payouts">×</button><h2 id="settlement-title">Hand payouts</h2><p id="qualification"></p><div class="result-scroll"><table><thead><tr><th>Bet</th><th>Stake</th><th>Returned</th><th>Net</th><th>Result</th></tr></thead><tbody id="settlement-rows"></tbody></table></div></dialog>
+  <dialog id="bankroll-dialog" class="settings-dialog" aria-label="Edit bankroll"><button class="dialog-close" data-close="bankroll-dialog" aria-label="Close bankroll editor">×</button><span class="eyebrow">YOUR CHIPS, YOUR CALL</span><h2>Set your bankroll.</h2><p>This balance is shared across all games. Game Total and Session Total reflect game results.</p><form id="bankroll-form"><label for="bankroll-input">Bankroll in dollars</label><div class="money-input"><span>$</span><input id="bankroll-input" type="number" min="0" max="1000000" step="0.01" required></div><p id="bankroll-error" class="form-error" role="alert"></p><button class="primary-button" type="submit">Save bankroll</button></form></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body></html>

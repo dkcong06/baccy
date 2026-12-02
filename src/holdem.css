@@ -1,0 +1,281 @@
+/* Heads-Up Hold'em has its own felt and keeps the shared card and chip artwork. */
+.holdem { --table-width: 1580px; }
+.holdem .topbar {
+  height: 56px;
+  padding: 0 max(18px, calc((100% - var(--table-width)) / 2 + 18px));
+}
+.holdem .brand { font-size: 21px; letter-spacing: 2px; gap: 9px; }
+.holdem .brand-mark { width: 34px; height: 38px; font-size: 25px; border-radius: 12px 12px 3px 3px; }
+.holdem .brand small { font-size: 7px; margin-top: 3px; }
+.holdem .game-nav { padding: 3px; }
+.holdem .game-nav a { padding: 6px 12px; }
+.holdem-rules { flex: none; }
+.holdem-rules > summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 12px;
+  list-style: none;
+  cursor: pointer;
+}
+.holdem-rules > summary::-webkit-details-marker { display: none; }
+.holdem-rules > summary::after { content: "▾"; color: #dfc58a; }
+.holdem-rules[open] > summary::after { transform: rotate(180deg); }
+.holdem-rules > summary:focus-visible { outline: 2px solid #dfc58a; outline-offset: 3px; }
+.holdem-rules-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 2;
+  width: min(650px, calc(100vw - 36px));
+  max-height: calc(100dvh - 64px);
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid #5c7464;
+  border-radius: 12px;
+  background: #152921;
+  box-shadow: 0 16px 40px #0009;
+}
+.holdem-rules-panel :is(p, li) { font-size: 14px; line-height: 1.5; }
+.holdem-rules-panel a { color: #e8ce92; }
+
+.holdem main { max-width: var(--table-width); padding: 10px 18px 8px; }
+.holdem .table-heading { margin: 0 2px 9px; }
+.holdem .table-heading h1 { font-size: 28px; margin: 0; }
+.holdem .variant-tag { font-size: 10px; }
+.holdem .casino-table { padding: 6px; border-radius: 24px; }
+.holdem .felt-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(224px, 27%);
+  gap: 22px;
+  padding: 15px 18px;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 43% 28%, #17614d, transparent 75%),
+              repeating-linear-gradient(38deg, #ffffff03 0 1px, transparent 1px 4px), #104437;
+}
+.card-layout {
+  --card-width: clamp(72px, 12dvh, 104px);
+  --card-gap: 10px;
+  min-width: 0;
+}
+.card-zone {
+  display: grid;
+  grid-template-columns: minmax(76px, 1fr) minmax(0, calc(5 * var(--card-width) + 4 * var(--card-gap))) minmax(76px, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding-block: 8px;
+}
+.card-zone.community-area {
+  border-block: 1px solid #d0e6c92e;
+  background: #082f2b30;
+}
+.holdem .hand-heading { margin: 0; }
+.holdem .hand-heading h2 { color: #e6d9b2; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+.holdem .cards { height: auto; gap: var(--card-gap); }
+.holdem .card-layout .table-card, .holdem .card-layout .card-placeholder {
+  width: calc((100% - var(--card-gap)) / 2);
+  max-width: var(--card-width);
+  height: auto;
+  aspect-ratio: 5 / 7;
+}
+.holdem .card-layout .board-cards > :is(.table-card, .card-placeholder) { width: calc((100% - 4 * var(--card-gap)) / 5); }
+.holdem .card-layout .card-corner { font-size: 22px; top: 6px; left: 6px; }
+.holdem .card-layout .card-corner span { font-size: 16px; margin-top: 2px; }
+.holdem .card-layout .card-corner.bottom { top: auto; left: auto; right: 6px; bottom: 6px; }
+.holdem .card-layout .pip { font-size: 21px; }
+.holdem .card-layout .court { font-size: 28px; }
+.holdem .card-layout .court span { font-size: 21px; }
+.holdem .card-layout .back-frame > span { font-size: 29px; }
+.holdem .card-layout .back-frame small { font-size: 6px; margin-top: 2px; }
+.holdem .table-card.best-card { outline: 2px solid #e8d08d; outline-offset: 1px; }
+.locked-card { opacity: .62; }
+.hand-description, .street-track {
+  margin: 0;
+  color: #bcd6c8;
+  font-size: 11px;
+  line-height: 1.35;
+  text-align: center;
+}
+.street-track { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; }
+.street-track .current { color: #ffe3a2; text-decoration: underline; text-underline-offset: 3px; }
+.street-track .past { color: #e0efe4; }
+
+.wager-and-actions {
+  display: grid;
+  align-content: center;
+  gap: 18px;
+  border-left: 1px solid #d0e6c92e;
+  padding-left: 18px;
+}
+.wager-layout {
+  --spot-size: 82px;
+  display: grid;
+  grid-template-columns: var(--spot-size) 34px var(--spot-size);
+  grid-template-rows: repeat(3, var(--spot-size));
+  gap: 8px 12px;
+  justify-content: center;
+  align-items: center;
+}
+.holdem .wager-layout .bet-zone {
+  width: 100%; height: 100%; min-height: 0; padding: 0;
+  border: 2px solid var(--spot-color);
+  border-radius: 18px;
+  background: #082f2b76;
+  box-shadow: inset 0 0 0 3px #0d4b3b, inset 0 0 0 4px #ffffff18;
+  color: #fcf5e5;
+}
+.holdem .wager-layout button:hover:not(:disabled), .holdem .wager-layout .has-bet { background: #ffffff16; }
+.holdem .wager-layout .bet-zone > span { font: 700 15px/1.05 Arial, sans-serif; letter-spacing: .35px; }
+.holdem .wager-layout .has-bet > span { transform: translateY(-8px); }
+.holdem .wager-layout .bet-amount {
+  left: 50%; right: auto; bottom: 9px; transform: translateX(-50%);
+  padding: 2px 5px; border-width: 1px; font-size: 11px; white-space: nowrap;
+}
+.spot-trips { grid-area: 1 / 1; --spot-color: #f3ad66; }
+.spot-pocket { grid-area: 1 / 3; --spot-color: #e7d67d; }
+.spot-ante { grid-area: 2 / 1; --spot-color: #e18377; }
+.spot-odds { grid-area: 2 / 3; --spot-color: #82c4df; }
+.spot-play { grid-area: 3 / 1; --spot-color: #e18377; }
+.holdem .wager-layout :is(.spot-ante, .spot-odds, .spot-play) { border-radius: 50%; }
+.wager-equals { grid-area: 2 / 2; text-align: center; font-size: 28px; color: #f0e7ce; }
+.play-schedule {
+  grid-area: 3 / 2 / 4 / 4;
+  display: grid;
+  gap: 3px;
+  font-size: 12px;
+  color: #f1eadd;
+}
+.play-schedule strong { color: #f2a99b; font-size: 13px; }
+.play-schedule b { display: inline-block; min-width: 41px; color: #f4d88a; }
+.decision-panel {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #d0e6c92e;
+  border-radius: 9px;
+  background: #092f2b5c;
+}
+.decision-panel h2 { font: 21px Georgia, serif; margin: 0; }
+.decision-panel p { margin: 4px 0 0; line-height: 1.35; font-size: 12px; color: #d6e6d7; }
+.action-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.action-buttons button {
+  background: #0d342d; border: 1px solid #d0c0906b; border-radius: 6px;
+  color: #eadab1; font-size: 13px; padding: 7px 10px; min-height: 34px;
+}
+.action-buttons button:hover { background: #284c3d; }
+.action-buttons .primary-button { width: auto; background: linear-gradient(110deg,#d6b775,#ead3a0); color: #243026; }
+.action-buttons .primary-button:not(:disabled):hover { background: #f1dba9; }
+.action-buttons .fold { color: #ffbdac; }
+
+.holdem-paytables {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.33fr);
+  align-items: start;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid #d0e6c92e;
+  border-radius: 12px;
+  background: #092f2b5c;
+}
+.payout-card h3 { font-size: 14px; margin: 0 0 4px; color: var(--payout-color); }
+.payout-card.trips { --payout-color: #f3ad66; }
+.payout-card.pocket { --payout-color: #e7d67d; }
+.payout-card.odds { --payout-color: #94d6ef; }
+.payout-card table, .settlement table { width: 100%; border-collapse: collapse; text-align: left; }
+.payout-card th, .payout-card td { padding: 1px 0; border-bottom: 1px solid #d0e6c922; }
+.payout-card tbody th { font-weight: normal; }
+.payout-card thead { color: var(--payout-color); }
+.payout-card td, .payout-card thead th:not(:first-child) { padding-left: 8px; text-align: right; }
+.payout-card table { font-size: 12px; font-variant-numeric: tabular-nums; }
+.holdem-rules-panel .payout-note { grid-column: 1 / -1; color: #d4e5d6; font-size: 12px; margin: 0; }
+
+.holdem .control-dock { margin: 10px 4px 9px; }
+.holdem .chip-rack { min-height: 46px; }
+.holdem .chip { width: 40px; height: 40px; }
+.holdem .bet-tools { margin-top: 4px; gap: 13px; }
+.holdem .bet-tools button, .holdem .wallet small, .wager-summary small { font-size: 12px; }
+.holdem .wallet > div { margin: 2px 0; }
+.holdem .wallet strong, .wager-summary strong { font: 25px Georgia, serif; }
+.wager-summary { justify-self: end; display: grid; text-align: right; gap: 2px; }
+.wager-summary small { color: var(--muted); }
+.holdem .bottom-panel { padding: 7px 12px; gap: 16px; grid-template-columns: minmax(0, 1fr) 222px; }
+.holdem .history-panel { display: flex; align-items: center; gap: 12px; }
+.holdem .section-label { flex: 0 0 auto; margin: 0; gap: 6px; }
+.holdem #hand-count { font-size: 11px; color: #a1b4a4; }
+.holdem-history { display: flex; align-items: center; min-height: 27px; gap: 6px; overflow: auto; }
+.history-hand { border-left: 2px solid #8bb1c0; padding: 4px 6px; font-size: 11px; white-space: nowrap; }
+.history-hand.dealer, .history-hand.fold { border-color: #d39078; }
+.history-hand.tie { border-color: #d1c38a; }
+.history-empty { color: #a1b4a4; font-size: 12px; }
+.holdem .session-panel { gap: 1px; justify-content: center; }
+.holdem .session-panel strong { font: 19px Georgia, serif; }
+@media (min-width: 761px) { .holdem .session-panel { padding-left: 12px; } }
+
+.settlement { width: 710px; }
+.result-scroll { overflow: auto; }
+.settlement table { font-size: 13px; }
+.settlement td, .settlement th { padding: 8px 5px; border-bottom: 1px solid #ffffff1a; }
+.settlement td:nth-child(n+2):nth-child(-n+4) { white-space: nowrap; }
+@media (min-width: 701px) and (max-height: 740px) {
+  .holdem .topbar { height: 48px; }
+  .holdem main { padding-block: 6px; }
+  .holdem .table-heading { margin-bottom: 6px; }
+  .holdem .table-heading h1 { font-size: 25px; }
+  .holdem .felt-inner { padding-block: 8px; }
+  .card-layout { --card-width: min(84px, 12dvh); }
+  .card-zone { padding-block: 6px; }
+  .wager-layout { --spot-size: 65px; gap: 6px 10px; }
+  .decision-panel h2 { font-size: 18px; }
+  .decision-panel p { margin-top: 2px; }
+  .holdem .control-dock { margin-block: 7px; }
+  .holdem .bottom-panel { padding-block: 4px; }
+}
+@media (max-width: 900px) {
+  .holdem .felt-inner { gap: 12px; padding-inline: 12px; }
+  .card-layout { --card-gap: 6px; }
+  .card-zone { gap: 6px; }
+  .holdem .hand-heading h2 { font-size: 11px; }
+  .holdem .card-layout .card-corner { font-size: 15px; }
+  .holdem .card-layout .card-corner span { font-size: 11px; }
+  .holdem .card-layout .pip { font-size: 14px; }
+  .holdem .card-layout .court { font-size: 19px; }
+  .holdem .card-layout .court span { font-size: 14px; }
+  .holdem .card-layout .back-frame > span { font-size: 22px; }
+  .wager-and-actions { gap: 12px; padding-left: 10px; }
+  .wager-layout { --spot-size: 65px; }
+}
+@media (min-width: 701px) and (max-width: 760px) {
+  .holdem .topbar { flex-wrap: nowrap; min-height: 0; gap: 8px; }
+  .holdem .game-nav { order: 0; flex-basis: auto; }
+  .holdem .topbar > .quiet-button { margin-left: 0; }
+  .holdem .control-dock { grid-template-columns: 1fr 1.5fr 1fr; gap: 8px; }
+  .holdem .wallet, .holdem .chip-controls { grid-row: auto; grid-column: auto; }
+}
+@media (min-width: 701px) and (max-height: 660px) {
+  .holdem .topbar { height: 44px; }
+  .holdem main { padding-block: 4px; }
+  .holdem .felt-inner { padding-block: 6px; }
+  .card-layout { --card-width: 72px; }
+  .card-zone { padding-block: 5px; }
+  .holdem .card-layout .pip { font-size: 17px; }
+  .wager-layout { --spot-size: 58px; gap: 5px 10px; }
+  .holdem .control-dock { margin-block: 4px; }
+  .holdem .chip-rack { min-height: 41px; }
+  .holdem .chip { width: 36px; height: 36px; }
+  .holdem .bottom-panel { padding-block: 3px; }
+  .holdem .wager-layout .bet-amount { bottom: 5px; }
+}
+@media (max-width: 700px) {
+  .holdem .topbar { height: auto; min-height: 0; padding: 10px 12px; gap: 8px; }
+  .holdem main { padding-inline: 8px; }
+  .holdem .table-heading h1 { font-size: 24px; }
+  .holdem .felt-inner { grid-template-columns: minmax(0, 1fr); }
+  .card-layout { --card-width: 68px; }
+  .card-zone { grid-template-columns: minmax(0, 1fr); padding-block: 10px; }
+  .holdem-paytables { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .payout-card.odds, .payout-note { grid-column: 1 / -1; }
+  .wager-and-actions { border-left: 0; border-top: 1px solid #d0e6c92e; padding: 12px 0 0; }
+  .holdem .control-dock { margin-block: 12px; }
+  .wager-summary { grid-row: 2; }
+  .holdem .history-panel { display: block; }
+}

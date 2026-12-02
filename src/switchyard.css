@@ -1,0 +1,93 @@
+.slot-cabinet {
+  padding: clamp(12px, 2.2vw, 24px);
+  background: linear-gradient(155deg, #1c3c3e, #101f25);
+  border: 1px solid #69827a;
+  border-radius: 19px;
+  box-shadow: inset 0 0 0 5px #0e1f24, 0 15px 36px #0005;
+}
+.slot-legend {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 0 3px 10px;
+  color: #efcc86;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+.slot-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(4px, 1vw, 11px);
+  padding: clamp(5px, 1vw, 11px);
+  border: 1px solid #7b979653;
+  border-radius: 12px;
+  background: #0a171b;
+}
+.slot-cell {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: clamp(66px, 11vh, 110px);
+  border: 1px solid #a5bab044;
+  border-radius: 8px;
+  background: linear-gradient(165deg, #284145, #192d33);
+  color: #91b6b4;
+}
+.slot-cell span { font: 700 clamp(26px, 5.5vh, 56px)/1 Georgia, serif; }
+.slot-cell small { color: #e2eeec; font-size: clamp(10px, 1.3vw, 13px); }
+.slot-cell[data-symbol="1"] { color: #b9c8cc; }
+.slot-cell[data-symbol="2"] { color: #8dd7e4; }
+.slot-cell[data-symbol="3"] { color: #ffd87d; }
+.slot-cell[data-symbol="4"] { color: #f89676; }
+.slot-cell[data-symbol="5"] { color: #f4b2a5; }
+.slot-cell[data-symbol="6"] { color: #a9efc3; }
+.slot-cell.is-winning { border-color: #ebca79; background: linear-gradient(160deg, #3f503f, #253b34); }
+.slot-build { margin-top: 10px; }
+.slot-build p { margin: 0 0 5px; color: #ebca79; font-size: 12px; }
+.slot-build ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin: 0; padding: 0; list-style: none; }
+.slot-build li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border: 1px solid #a5bab044;
+  border-radius: 5px;
+  color: #bbd0cf;
+  font-size: 12px;
+}
+.slot-build li[aria-current] { border-color: #ebca79; background: #34463b; color: #ffdfa0; }
+.slot-build small { display: block; color: #bbd0cf; font-size: 10px; }
+.building-icon {
+  flex: none;
+  width: 24px;
+  height: 15px;
+  background: currentColor;
+  clip-path: polygon(0 45%, 50% 0, 100% 45%, 90% 45%, 90% 100%, 60% 100%, 60% 60%, 40% 60%, 40% 100%, 10% 100%, 10% 45%);
+}
+.slot-build li:nth-child(2) .building-icon { width: 30px; }
+.slot-build li:nth-child(3) .building-icon { width: 30px; height: 18px; }
+.slot-build li:nth-child(4) .building-icon {
+  width: 34px;
+  height: 21px;
+  clip-path: polygon(0 100%, 0 38%, 24% 38%, 24% 15%, 50% 0, 76% 15%, 76% 38%, 100% 38%, 100% 100%, 61% 100%, 61% 52%, 39% 52%, 39% 100%);
+}
+.slot-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 13px 3px 0; min-height: 58px; }
+.slot-actions h2 { margin: 0; font: 22px Georgia, serif; }
+.slot-actions p { margin: 3px 0 0; color: #bbd0cf; font-size: 12px; }
+.slot-actions button { flex-shrink: 0; width: auto; min-width: 117px; }
+.switchyard .holdem-rules-panel caption { margin-bottom: 7px; text-align: left; color: #e8ce92; }
+.switchyard .holdem-rules-panel th:first-child { text-align: left; }
+.switchyard .holdem-rules-panel td { text-align: right; }
+.switchyard .holdem-history { gap: 8px; }
+@media (max-width: 700px) {
+  .slot-build li { padding: 4px; font-size: 10px; }
+  .slot-build .building-icon { display: none; }
+  .slot-actions h2 { font-size: 17px; }
+  .slot-actions button { min-width: auto; }
+}
+@media (min-width: 701px) and (max-height: 680px) {
+  .slot-cabinet { padding-block: 18px; }
+  .slot-cell { min-height: clamp(58px, 9vh, 80px); }
+}

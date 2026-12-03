@@ -1,5 +1,5 @@
 import { betTotal as baccaratTotal, createSession as createBaccarat, MAX_BANKROLL } from './session.js';
-import { betTotal as holdemTotal, createSession as createHoldem, migrateUltimateSession, playMultipliers, reserve } from './holdem-session.js';
+import { betTotal as holdemTotal, createSession as createHoldem, migrateUltimateSession, restoreHoldemBets } from './holdem-session.js';
 import { betTotal as blackjackTotal, createSession as createBlackjack } from './blackjack-session.js';
 import { createSession as createSwitchyard } from './switchyard-engine.js';
 
@@ -54,6 +54,7 @@ export function readCasino(storage) {
     delete casino.tables.blackjack.session.shoeEntry;
     delete casino.tables.blackjack.session.queuedShuffle;
     delete casino.tables.holdem.session.queuedShuffle;
+    restoreHoldemBets(casino.tables.holdem.session);
     casino.version = SAVE_VERSION;
     return casino;
   }
@@ -68,16 +69,14 @@ export function readCasino(storage) {
   }
   const bankroll = (baccarat?.bankroll ?? 0) + (holdem?.bankroll ?? 0);
   if (!validBalance(bankroll)) throw new Error('The saved bankrolls could not be combined.');
-  return createCasino(baccarat, holdem ?? undefined, baccarat || holdem ? bankroll : 100000);
+  return createCasino(baccarat, holdem ? restoreHoldemBets(holdem) : undefined, baccarat || holdem ? bankroll : 100000);
 }
 
 function reserved(game, state) {
   if (game === 'switchyard') return 0;
   if (game === 'baccarat') return state.phase === 'betting' ? baccaratTotal(state) : 0;
   if (game === 'blackjack') return state.phase === 'betting' ? blackjackTotal(state) : 0;
-  if (state.phase === 'betting') return holdemTotal(state) + reserve(state);
-  if (state.phase === 'settled' || state.bets.play || state.folded) return 0;
-  return (playMultipliers(state)[0] ?? 0) * state.bets.ante;
+  return state.phase === 'betting' ? holdemTotal(state) : 0;
 }
 
 export function tableView(casino, game) {
@@ -117,6 +116,12 @@ export function editSharedBankroll(state, amount, held, editTable) {
   }
   if (amount < held) throw new Error('Lower bets or finish hands at the other tables first.');
   editTable(state, amount - held);
+}
+
+export function addSharedBankroll(state, amount, held) {
+  if (!Number.isSafeInteger(amount) || amount <= 0) throw new Error('Enter a positive amount to add.');
+  if (state.bankroll + held + amount > MAX_BANKROLL) throw new Error('The shared bankroll can hold up to $1,000,000.');
+  state.bankroll += amount;
 }
 
 export function resetSavedTables(storage) {

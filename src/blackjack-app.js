@@ -5,7 +5,8 @@ import {
   actions, betTotal, clearBets, createSession, doubleBets, editBankroll,
   needsNewShoe, newShoe, nextRound, placeBet, play, repeatBets, startRound, undoBet,
 } from './blackjack-session.js';
-import { connectTable, editSharedBankroll } from './shared-bankroll.js';
+import { connectTable } from './shared-bankroll.js';
+import { bindBankrollEditor } from './bankroll-editor.js';
 import { bindResetTables } from './reset-tables.js';
 import { renderTotals } from './totals.js';
 
@@ -191,9 +192,14 @@ function renderActions() {
     addAction('Deal hand', 'deal-button', () => act(next => startRound(next), true), true, !state.bets.main || betTotal(state) > state.bankroll);
   } else if (state.phase === 'player') {
     const hand = round.hands[round.active];
+    const options = actions(state, { ignoreFunds: true });
+    const shortfall = addChipsAmount(options);
     title.textContent = round.hands.length > 1 ? `Play hand ${round.active + 1}` : 'Your decision';
-    detail.textContent = hand.splitAces ? 'Split aces can stand or re-split.' : `${totalLabel(hand.cards)} against a dealer ${rankLabel(round.dealer[0].rank)}.`;
-    for (const move of actions(state)) addAction(labels[move], `action-${move}`, () => act(next => play(next, move), true), move === 'hit');
+    detail.textContent = shortfall ? `Add ${money(shortfall)} to ${options.filter(needsStake).map(move => labels[move].toLowerCase()).join(' or ')}.`
+      : hand.splitAces ? 'Split aces can stand or re-split.' : `${totalLabel(hand.cards)} against a dealer ${rankLabel(round.dealer[0].rank)}.`;
+    for (const move of options) {
+      addAction(labels[move], `action-${move}`, () => act(next => play(next, move), true), move === 'hit', shortfall > 0 && needsStake(move));
+    }
   } else {
     const result = round.result;
     const outcome = result.entries[0].outcome;
@@ -210,6 +216,12 @@ function renderActions() {
   }
 }
 
+const needsStake = move => move === 'double' || move === 'split';
+function addChipsAmount(options = actions(state, { ignoreFunds: true })) {
+  if (!options.some(needsStake)) return 0;
+  return Math.max(0, state.round.hands[state.round.active].stake - state.bankroll);
+}
+
 function render() {
   const betting = !drawing && state.phase === 'betting';
   const staged = betTotal(state);
@@ -223,7 +235,7 @@ function render() {
     : needsNewShoe(state) ? `Shoe ${state.shoeNumber} · New shoe on next deal`
     : state.shoeSize !== undefined && state.shoeSize !== 52 * DECKS ? `Shoe ${state.shoeNumber} · ${state.shoe.length} cards left`
     : `Shoe ${state.shoeNumber} · ${toCut} cards to the cut`;
-  $('#bankroll-button').disabled = drawing || state.phase === 'player';
+  renderBankrollButton(state, drawing);
   $('#new-shoe-button').disabled = drawing || state.phase === 'player';
   $('#undo-button').disabled = !betting || !state.trail.length;
   $('#clear-button').disabled = !betting || !staged;
@@ -287,31 +299,15 @@ document.addEventListener('keydown', event => {
   }
 });
 
-$('#bankroll-button').addEventListener('click', () => {
-  $('#bankroll-input').value = (bankroll / 100).toFixed(2);
-  $('#bankroll-error').textContent = '';
-  $('#bankroll-dialog').showModal();
-  $('#bankroll-input').select();
-});
-$('#bankroll-form').addEventListener('submit', async event => {
-  event.preventDefault();
-  const raw = $('#bankroll-input').value;
-  if (!/^\d+(\.\d{1,2})?$/.test(raw)) {
-    $('#bankroll-error').textContent = 'Use at most two decimals.';
-    return;
-  }
-  try {
-    await table.change((next, reserved) => editSharedBankroll(next, Math.round(Number(raw) * 100), reserved, editBankroll));
-    $('#bankroll-dialog').close();
-    toast('Shared bankroll updated.');
-  } catch (error) { $('#bankroll-error').textContent = error.message; }
-});
-
 const table = connectTable('blackjack', (view, externalTableChange) => {
   if (externalTableChange) $('#settlement').close();
   ({ state, bankroll, held } = view);
   renderTotals(view);
   render();
+});
+const renderBankrollButton = bindBankrollEditor(table, {
+  getBalance: () => bankroll, canAdd: next => next.phase === 'player',
+  suggestedAmount: addChipsAmount, editBankroll, toast,
 });
 bindResetTables(async () => {
   await table.reset();

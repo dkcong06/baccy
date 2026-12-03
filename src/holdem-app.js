@@ -1,9 +1,10 @@
 import { SUITS, rankLabel } from './engine.js';
 import { backMarkup, drawMotion, faceClass, faceMarkup, peelCard } from './cards.js';
-import { LABELS, HAND_NAMES, TRIPS, ODDS, BAD_BEAT, POCKET, evaluateBest } from './holdem-engine.js';
-import { createSession, betTotal, reserve, playMultipliers, isActive, placeBet, undoBet, clearBets, repeatBets, doubleBets, editBankroll, startHand, availableKeys, revealCard, revealStage, decide, nextHand } from './holdem-session.js';
+import { LABELS, HAND_NAMES, TRIPS, ODDS, BAD_BEAT, FLOP_DRAW, evaluateBest } from './holdem-engine.js';
+import { createSession, betTotal, playMultipliers, isActive, placeBet, undoBet, clearBets, repeatBets, doubleBets, editBankroll, startHand, availableKeys, revealCard, revealStage, decide, nextHand } from './holdem-session.js';
 import { bindResetTables } from './reset-tables.js';
-import { connectTable, editSharedBankroll } from './shared-bankroll.js';
+import { connectTable } from './shared-bankroll.js';
+import { bindBankrollEditor } from './bankroll-editor.js';
 import { renderTotals } from './totals.js';
 
 const $ = selector => document.querySelector(selector);
@@ -56,13 +57,18 @@ function addAction(label, fn, primary = false, disabled = false, id = '') {
   if (label === 'Fold') button.classList.add('fold');
   button.addEventListener('click', fn); $('#actions').append(button);
 }
+function addChipsAmount() {
+  if (state.phase !== 'decision' || state.bets.play) return 0;
+  return Math.max(0, playMultipliers(state)[0] * state.bets.ante - state.bankroll);
+}
 function renderActions() {
+  renderBankrollButton(state, busy);
   $('#actions').replaceChildren();
   const status = $('#status-title'); status.className = '';
   if (state.phase === 'betting') {
-    const affordable = betTotal(state) + reserve(state) <= state.bankroll;
+    const affordable = betTotal(state) <= state.bankroll;
     status.textContent = state.bets.ante && affordable ? 'Ready to deal' : 'Place your bets';
-    $('#status-detail').textContent = affordable ? 'Pick a chip, then tap a betting spot. Ante and Odds stay equal.' : 'Reduce your bets to leave enough chips for 4× Play.';
+    $('#status-detail').textContent = affordable ? 'Pick a chip, then tap a betting spot. Ante and Odds stay equal.' : 'Reduce your opening bets or edit the bankroll.';
     addAction('Deal hand', () => act(startHand), true, !state.bets.ante || !affordable, 'deal-button');
   } else if (state.phase === 'decision') {
     const next = state.stage === 'preflop' ? 'Reveal flop' : state.stage === 'flop' ? 'Reveal turn & river' : 'Show dealer';
@@ -72,8 +78,10 @@ function renderActions() {
       addAction(next, () => act(session => decide(session, 'continue')), true, false, 'continue-button');
     } else {
       status.textContent = state.stage === 'preflop' ? 'Make your first move.' : state.stage === 'flop' ? 'Play it, or see two more.' : 'One last decision.';
-      $('#status-detail').textContent = state.stage === 'river' ? 'Bet 1× to compare hands, or fold and forfeit Ante and Odds.' : 'Make your Play bet now or check to see more cards.';
       const multipliers = playMultipliers(state);
+      const shortfall = addChipsAmount();
+      $('#status-detail').textContent = shortfall ? `Add ${money(shortfall)} for ${multipliers[0]}× Play.`
+        : state.stage === 'river' ? 'Bet 1× to compare hands, or fold and forfeit Ante and Odds.' : 'Make your Play bet now or check to see more cards.';
       for (const n of multipliers) {
         const stake = n * state.bets.ante;
         addAction(`Play ${n}× · ${money(stake)}`, () => act(session => decide(session, String(n))), n === multipliers[0], stake > state.bankroll, `play-${n}`);
@@ -105,10 +113,16 @@ function render(cardsChanged = true) {
   $('#dealer-description').textContent = state.result ? state.result.dealer.name : 'Hidden until showdown';
   const betting = state.phase === 'betting';
   $('#bankroll').textContent = money(bankroll);
-  const available = money(Math.max(0, state.bankroll - betTotal(state) - reserve(state)));
-  $('#available').textContent = betting ? `${available} available${held ? ` · ${money(held)} held elsewhere` : ''}` : isActive(state) ? 'Committed bets deducted' : 'All bets settled';
+  const available = money(Math.max(0, state.bankroll - (betting ? betTotal(state) : 0)));
+  $('#available').textContent = `${available} available${held ? ` · ${money(held)} held elsewhere` : ''}`;
   $('#total-bet').textContent = money(betTotal(state));
-  $('#reserve-label').textContent = betting ? `4× Play reserve: ${money(reserve(state))}` : state.bets.play ? 'Play bet included in total' : isActive(state) ? 'Play bet pending' : 'Stake returns are in your bankroll';
+  const wagerDetail = $('#wager-detail');
+  const flop = state.flopResult;
+  wagerDetail.textContent = flop ? `Flop Draw ${signed(flop.net)}`
+    : betting ? 'Opening wagers' : state.bets.flop ? 'Flop Draw pending'
+      : state.bets.play ? 'Play bet included in total' : isActive(state) ? 'Play bet pending' : 'Stake returns are in your bankroll';
+  wagerDetail.title = flop?.detail ?? '';
+  wagerDetail.className = flop ? (flop.net > 0 ? 'positive' : 'negative') : '';
   $('#play-amount').textContent = state.bets.play ? money(state.bets.play).replace('.00', '') : '';
   $('.spot-play').classList.toggle('has-bet', Boolean(state.bets.play));
   const stages = ['preflop', 'flop', 'river', 'showdown'];
@@ -124,14 +138,13 @@ function render(cardsChanged = true) {
     button.setAttribute('aria-label', `${LABELS[key]}: ${money(amount)} placed. Add ${money(chip)} to ${target}.`);
   });
   $$('.chip').forEach(button => { button.disabled = !betting; button.classList.toggle('selected', Number(button.dataset.chip) === chip); button.setAttribute('aria-pressed', String(Number(button.dataset.chip) === chip)); });
-  $('#bankroll-button').disabled = isActive(state);
   $('#undo-button').disabled = !betting || !state.trail.length;
   $('#clear-button').disabled = !betting || !betTotal(state);
   $('#repeat-button').disabled = !betting || !state.previousBets.ante;
   $('#double-button').disabled = !betting || !state.bets.ante;
   renderActions();
   if (state.result) {
-    $('#qualification').textContent = state.result.folded ? 'Fold: Ante and Odds lost. Bonuses stay in play.' : state.result.qualifies ? 'Dealer qualified · Ante has action' : 'Dealer did not qualify · Ante returned';
+    $('#qualification').textContent = state.result.folded ? 'Fold · Ante and Odds lost' : state.result.qualifies ? 'Dealer qualified · Ante has action' : 'Dealer did not qualify · Ante returned';
     $('#settlement-rows').innerHTML = state.result.entries.map(e => `<tr><td>${LABELS[e.key]}</td><td>${money(e.stake)}</td><td>${money(e.returned)}</td><td class="${e.net > 0 ? 'positive' : e.net < 0 ? 'negative' : ''}">${signed(e.net)}</td><td>${e.detail}</td></tr>`).join('');
   }
   $('#hand-count').textContent = `${state.hands} dealt`;
@@ -145,20 +158,6 @@ $$('[data-bet]').forEach(button => button.addEventListener('click', () => {
   act(next => placeBet(next, button.dataset.bet, amount));
 }));
 for (const [id, fn] of [['undo', undoBet], ['clear', clearBets], ['repeat', repeatBets], ['double', doubleBets]]) $(`#${id}-button`).addEventListener('click', () => act(fn));
-$('#bankroll-button').addEventListener('click', () => {
-  $('#bankroll-input').value = (bankroll / 100).toFixed(2); $('#bankroll-error').textContent = ''; $('#bankroll-dialog').showModal(); $('#bankroll-input').select();
-});
-$('#bankroll-form').addEventListener('submit', async event => {
-  event.preventDefault(); const raw = $('#bankroll-input').value;
-  if (!/^\d+(\.\d{1,2})?$/.test(raw)) { $('#bankroll-error').textContent = 'Use at most two decimals.'; return; }
-  try {
-    const amount = Math.round(Number(raw) * 100);
-    await table.change((next, reserved) => editSharedBankroll(next, amount, reserved, editBankroll));
-    $('#bankroll-dialog').close();
-    toast('Shared bankroll updated.');
-  }
-  catch (error) { $('#bankroll-error').textContent = error.message; }
-});
 $$('[data-close]').forEach(button => button.addEventListener('click', () => $(`#${button.dataset.close}`).close()));
 $$('dialog').forEach(dialog => dialog.addEventListener('click', event => {
   const r = dialog.getBoundingClientRect();
@@ -171,32 +170,33 @@ $('#holdem-paytables').innerHTML = `
   <section class="payout-card trips"><h3 id="trips-title">Trips Plus</h3>
     <table aria-labelledby="trips-title"><tbody>${payoutRows(Object.keys(TRIPS).reverse().map(rank => [HAND_NAMES[rank], TRIPS[rank]]))}</tbody></table>
   </section>
-  <section class="payout-card pocket"><h3 id="pocket-title">Pocket Bonus</h3>
-    <table aria-labelledby="pocket-title"><tbody>${payoutRows([
-      ['Pocket aces', POCKET.aces], ['Ace + face, suited', POCKET.suited],
-      ['Ace + face, offsuit', POCKET.offsuit], ['Other pair', POCKET.pair]
-    ])}</tbody></table>
-  </section>
   <section class="payout-card odds"><h3 id="odds-title">Odds</h3>
     <table aria-labelledby="odds-title"><thead><tr><th scope="col">Your hand</th><th scope="col">Win</th><th scope="col">Bad Beat</th></tr></thead>
     <tbody>${payoutRows([...Object.keys(ODDS).reverse().map(rank => [HAND_NAMES[rank], ODDS[rank], BAD_BEAT[rank] ?? '—']), ['Other hands', 'Push', 'Loss']])}</tbody></table>
   </section>
-  <p class="payout-note">Pays to 1. Bad Beat applies when the dealer beats your straight or better.</p>`;
+  <p class="payout-note">Pays to 1. Bad Beat applies when the dealer beats your straight or better.</p>
+  <section class="payout-card flop"><h3 id="flop-title">Flop Draw</h3>
+    <table aria-labelledby="flop-title">
+      <thead><tr><th scope="col">Flop hand or draw</th><th scope="col">Pays</th><th scope="col">Frequency</th></tr></thead>
+      <tbody>${payoutRows(Object.values(FLOP_DRAW).map(({ label, odds, frequency }) =>
+        [label, odds < 0 ? 'Lose' : `${odds}:1`, frequency]))}</tbody>
+    </table>
+  </section>`;
 $('#rules-content').innerHTML = `
   <p>Fresh shuffles use a 52-card deck. Your best five cards can come from any combination of your pocket cards and the community board.</p>
   <p>The first two cards go to you and the next two go to the dealer.</p>
   <ol>
-    <li>Place equal <strong>Ante and Odds</strong> bets. A chip on either spot adds the same amount to both. Trips Plus and Pocket Bonus are optional.</li>
+    <li>Place equal <strong>Ante and Odds</strong> bets. A chip on either spot adds the same amount to both. Trips Plus and Flop Draw are optional.</li>
     <li>The deal shows your pocket cards. Check or bet <strong>3× or 4× Ante</strong> on Play.</li>
-    <li>If you checked, see the flop and then check or bet <strong>2× Ante</strong>.</li>
+    <li>Flop Draw settles after the third flop card is revealed. If you checked preflop, you can now check or bet <strong>2× Ante</strong>.</li>
     <li>If you checked twice, see the turn and river, then bet <strong>1× Ante</strong> or fold. You can bet Play once per hand.</li>
-    <li>Reveal the dealer’s cards to settle. Open <strong>Hand payouts</strong> to see each wager.</li>
+    <li>Reveal the dealer’s cards to settle the remaining bets. Open <strong>Hand payouts</strong> to see each wager.</li>
   </ol>
   <p><strong>Ante and Play</strong> pay even money on wins. Both push on ties. Ante also pushes when the dealer has less than a pair.</p>
   <p><strong>Odds</strong> pays the Win column when you beat the dealer with a straight or better. A lower winning hand pushes, as does a tie. If the dealer beats your straight or better, Odds pays the Bad Beat column. Other losses forfeit Odds.</p>
-  <p><strong>Trips Plus</strong> uses your best five of seven. <strong>Pocket Bonus</strong> uses only your two pocket cards. A face card is a jack, queen, or king. Both bonuses remain in play on a fold. Folding forfeits Ante and Odds.</p>
-  <p>The table sets aside enough chips for a 4× Play bet before the deal. Wins return the stake plus the posted profit. A push returns the stake.</p>
-  <p><a href="https://www.galaxygaming.com/products/heads-up-holdem" target="_blank" rel="noreferrer">Galaxy Gaming game overview</a> · <a href="https://www.theoceanac.com/sites/default/files/2023-08/HeadsUpHoldEm_GamingGuide_ADA.pdf" target="_blank" rel="noreferrer">Ocean Casino Resort dealing guide</a>. The felt uses the supplied picture’s paytables.</p>`;
+  <p><strong>Trips Plus</strong> uses your best five of seven and settles even on a fold. <strong>Flop Draw</strong> uses your two hole cards and the three flop cards. Two different completing ranks count as open-ended, including double gutshots. One completing rank counts as a gutshot. Only the highest payout applies.</p>
+  <p>Fund the opening wagers to deal. Use <strong>Add chips</strong> during a decision to fund a Play bet. Wins return the stake plus the posted profit. A push returns the stake.</p>
+  <p><a href="https://www.galaxygaming.com/products/heads-up-holdem" target="_blank" rel="noreferrer">Galaxy Gaming game overview</a> · <a href="https://www.theoceanac.com/sites/default/files/2023-08/HeadsUpHoldEm_GamingGuide_ADA.pdf" target="_blank" rel="noreferrer">Ocean Casino Resort dealing guide</a>.</p>`;
 const rulesMenu = $('#holdem-rules');
 document.addEventListener('click', event => {
   if (rulesMenu.open && !rulesMenu.contains(event.target)) rulesMenu.open = false;
@@ -217,6 +217,10 @@ const table = connectTable('holdem', (view, externalTableChange) => {
   ({ state, bankroll, held } = view);
   renderTotals(view);
   render(cardsChanged);
+});
+const renderBankrollButton = bindBankrollEditor(table, {
+  getBalance: () => bankroll, canAdd: next => next.phase === 'decision',
+  suggestedAmount: addChipsAmount, editBankroll, toast,
 });
 bindResetTables(async () => {
   await table.reset();

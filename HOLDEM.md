@@ -4,12 +4,12 @@ Open **http://localhost:8080/holdem.html** or choose **Heads-Up Hold’em** in t
 
 ## Playing
 
-1. Pick a chip and tap Ante or Odds. A chip on either spot adds the same amount to both. Trips Plus and Pocket Bonus are optional.
+1. Pick a chip and tap Ante or Odds. A chip on either spot adds the same amount to both. Trips Plus and Flop Draw are optional.
 2. Deal to see your two pocket cards face up. Cards turn over automatically as play moves to each street.
 3. After seeing your pocket cards, check or bet **3× or 4× Ante** on Play. If you checked, you can check again or bet **2×** after the flop. After the turn and river, bet **1×** or fold if you have not bet Play. You can bet Play once per hand.
-4. Flop, turn, river, and showdown cards peel open in place one at a time. Bets settle after the dealer’s cards are revealed. The net appears on the felt. **Hand payouts** shows each stake, return, and net. With reduced motion enabled, cards appear immediately.
+4. Flop, turn, river, and showdown cards peel open in place one at a time. **Flop Draw** pays as soon as the third flop card is revealed, before the next decision. Any winnings are available for Play. The other bets settle after the dealer’s cards are revealed. **Hand payouts** shows each stake, return, and net for the whole hand. With reduced motion enabled, cards appear immediately.
 
-The table reserves enough chips for a 4× Play bet before dealing. Play is deducted only when bet. The reserve follows you when you switch to Baccarat and drops as the available Play multiplier drops. Undo, Clear, Rebet, and Double adjust the starting wagers.
+Only the opening wagers need to be funded before dealing. Click **Add chips** beside the shared bankroll during a decision to fund a Play bet. The dialog suggests the shortfall for the largest available Play bet. Confirm the amount, then choose your Play bet. Undo, Clear, Rebet, and Double adjust the starting wagers.
 
 ## Rules and paytables
 
@@ -20,7 +20,7 @@ The browser shuffles a fresh deck for each hand.
 - **Ante** pays 1:1 on a win, loses on a loss, and pushes on a tie or if the dealer has less than a pair.
 - **Play** pays 1:1 on a win, loses on a loss, and pushes on a tie regardless of dealer qualification.
 - **Odds** pushes on ties and pays the Win column when you beat the dealer. If the dealer beats your straight or better, the same wager pays the Bad Beat column.
-- A fold forfeits Ante and Odds. Both optional bonuses still settle.
+- A fold forfeits Ante and Odds. Trips Plus still settles at the end of the hand, and the Flop Draw result stands.
 
 | Player hand | Odds win | Odds bad beat | Trips Plus |
 | --- | ---: | ---: | ---: |
@@ -33,21 +33,30 @@ The browser shuffles a fresh deck for each hand.
 | Three of a kind | Push | Loss | 3 |
 | Other | Push | Loss | Loss |
 
-Trips Plus uses your best five cards. Pocket Bonus uses only your two pocket cards.
+Trips Plus uses your best five cards. Flop Draw uses your two hole cards and the three flop cards. The highest qualifying tier pays once. A royal flush counts as a made straight flush.
 
-| Pocket cards | Pocket Bonus |
-| --- | ---: |
-| Pocket aces | 30 |
-| Ace with suited king, queen, or jack | 20 |
-| Ace with offsuit king, queen, or jack | 10 |
-| Other pair | 5 |
+| Flop hand or draw | Flop Draw pays | Frequency |
+| --- | ---: | ---: |
+| Made straight flush, including royals | 400:1 | 1 in 64,974 |
+| Open-ended straight flush draw | 100:1 | 1 in 1,540 |
+| Gutshot straight flush draw | 60:1 | 1 in 447 |
+| Made straight | 10:1 | 1 in 270.7 |
+| Open-ended straight draw | 7:1 | 1 in 30.7 |
+| Gutshot straight draw | 4:1 | 1 in 10.3 |
+| Anything else | Lose | 86.35% |
+
+Two different completing ranks count as open-ended, including double gutshots. One completing rank counts as a gutshot, including A-2-3-4 needing a 5 and A-K-Q-J needing a 10. A straight-flush draw requires the completing card to match the suit of the four cards in the draw.
+
+Flop Draw has a **0.38969% house edge** and a **99.61031% theoretical return** with a uniformly shuffled 52-card deck. Across 2,598,960 five-card combinations, the six winning tiers occur 40, 1,688, 5,808, 9,600, 84,672, and 253,008 times in paytable order. The paytable returns 2,588,832 stakes in total.
 
 Posted numbers are profit per dollar wagered. Wins also return the stake. A royal flush cannot lose.
 
 ## Layout and saved progress
 
-The supplied picture sets the betting arrangement and paytables. The dealer, community cards, and your hand each have a separate row. Open **Rules & payouts** in the header to see the payout tables and dealing rules. The reference only specifies two optional betting spots and paytables. Its footer mentions a Bonus Jackpot without providing rules for it.
+The dealer, community cards, and your hand each have a separate row. Open **Rules & payouts** in the header for the paytables and dealing rules.
 
 An existing Heads-Up Hold’em save contributes its remaining balance to the shared bankroll and keeps its unfinished hand and history. If the browser has only an older Ultimate Texas Hold’em save for poker, it contributes that balance plus any stake charged for an unfinished hand under those older rules.
 
-The [Galaxy Gaming overview](https://www.galaxygaming.com/products/heads-up-holdem) and [Ocean Casino Resort guide](https://www.theoceanac.com/sites/default/files/2023-08/HeadsUpHoldEm_GamingGuide_ADA.pdf) describe the underlying dealing and settlement sequence. This table uses the payout numbers from the supplied picture and adds the requested 4× preflop option.
+Already-dealt Pocket Bonus wagers pay under their original rules. Undealt Pocket Bonus wagers are cleared and their chips become available.
+
+The [Galaxy Gaming overview](https://www.galaxygaming.com/products/heads-up-holdem) and [Ocean Casino Resort guide](https://www.theoceanac.com/sites/default/files/2023-08/HeadsUpHoldEm_GamingGuide_ADA.pdf) describe the underlying dealing and settlement sequence. This table supports the 4× preflop option and the Flop Draw side bet.

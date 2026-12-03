@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createDeck, dealHoldem, evaluateFive, evaluateBest, compareHands, pocketBonus, settleHoldem, ODDS, BAD_BEAT, TRIPS } from '../src/holdem-engine.js';
-import { createSession, migrateUltimateSession, placeBet, undoBet, clearBets, repeatBets, doubleBets, editBankroll, startHand, availableKeys, revealCard, revealStage, decide, nextHand, betTotal, reserve } from '../src/holdem-session.js';
+import { createDeck, dealHoldem, evaluateFive, evaluateBest, compareHands, flopDraw, pocketBonus, settleHoldem, ODDS, BAD_BEAT, TRIPS } from '../src/holdem-engine.js';
+import { createSession, migrateUltimateSession, placeBet, undoBet, clearBets, repeatBets, doubleBets, editBankroll, startHand, availableKeys, revealCard, revealStage, decide, nextHand, betTotal } from '../src/holdem-session.js';
 
 function cards(text) {
   return text.split(' ').map(s => {
@@ -61,11 +61,19 @@ test('seven-card evaluation selects correct full house from two trips and best o
   assert.deepEqual(evaluateBest(cards('AS 2S 3S 4S 5S 6S KH')).score, [8, 6]);
   assert.equal(evaluateBest(cards('2C 3D AS KS QS JS TS')).category, 9);
 });
-test('all 2,598,960 five-card combinations have the known poker category counts', () => {
+test('all 2,598,960 five-card combinations match the poker category and Flop Draw counts', () => {
   const deck = createDeck(i => i - 1), counts = Array(10).fill(0);
+  const flopCounts = { 400: 0, 100: 0, 60: 0, 10: 0, 7: 0, 4: 0, '-1': 0 };
   for (let a = 0; a < 48; a++) for (let b = a + 1; b < 49; b++) for (let c = b + 1; c < 50; c++)
-    for (let d = c + 1; d < 51; d++) for (let e = d + 1; e < 52; e++) counts[evaluateFive([deck[a], deck[b], deck[c], deck[d], deck[e]]).category]++;
+    for (let d = c + 1; d < 51; d++) for (let e = d + 1; e < 52; e++) {
+      const hand = [deck[a], deck[b], deck[c], deck[d], deck[e]];
+      counts[evaluateFive(hand).category]++;
+      flopCounts[flopDraw(hand).odds]++;
+    }
   assert.deepEqual(counts, [1302540, 1098240, 123552, 54912, 10200, 5108, 3744, 624, 36, 4]);
+  assert.deepEqual(flopCounts, { 400: 40, 100: 1688, 60: 5808, 10: 9600, 7: 84672, 4: 253008, '-1': 2244144 });
+  const returned = Object.entries(flopCounts).reduce((sum, [odds, count]) => sum + (Number(odds) + 1) * count, 0);
+  assert.equal(2598960 - returned, 10128);
 });
 test('qualified dealer: player win pays Ante/Play, low winning Odds pushes', () => {
   const result = settleHoldem(bets(), winningPair());
@@ -132,19 +140,95 @@ test('Pocket Bonus pays only on the original pocket cards', () => {
   const fixtures = [['AS AH', 30], ['AS KS', 20], ['AS QS', 20], ['AS JS', 20], ['AS KH', 10], ['QH AS', 10], ['AS JH', 10], ['KS KH', 5], ['TS TH', 5], ['2S 2H', 5], ['AS TS', -1], ['KS QS', -1]];
   for (const [hand, odds] of fixtures) assert.equal(pocketBonus(cards(hand)), odds);
 });
-test('paired Ante and Odds, undo and double, and the 4× reserve', () => {
+test('Flop Draw pays the highest tier and uses distinct legal completing ranks', () => {
+  const fixtures = [
+    ['AS KS QS JS TS', 400, 'Made straight flush'],
+    ['2S 3S 4S 5S 6S', 400, 'Made straight flush'],
+    ['2S 3S 4S 5S KH', 100, 'Open-ended straight flush draw'],
+    ['2S 4S 5S 6S 8S', 100, 'Open-ended straight flush draw'],
+    ['2S 3S 4H 5S 6S', 60, 'Gutshot straight flush draw'],
+    ['AS 2S 3S 4S KH', 60, 'Gutshot straight flush draw'],
+    ['AS 2H 3S 4D 5S', 10, 'Made straight'],
+    ['2S 4H 5C 6D 8S', 7, 'Open-ended straight draw'],
+    ['2S 4H 5D 6C 6H', 4, 'Gutshot straight draw'],
+    ['QS KS AS 2S 3S', -1, 'No qualifying draw or straight'],
+  ];
+  for (const [hand, odds, detail] of fixtures) assert.deepEqual(flopDraw(cards(hand)), { odds, detail }, hand);
+});
+test('Flop Draw credits the third reveal once, including across reload and a later fold', () => {
+  let s = createSession();
+  editBankroll(s, 300);
+  placeBet(s, 'ante', 100);
+  placeBet(s, 'flop', 100);
+  startHand(s, hiddenRoyal());
+  revealStage(s);
+  assert.equal(s.bankroll, 0);
+  decide(s, 'check');
+  assert.equal(revealCard(s, 'board-3'), false);
+  assert.equal(revealCard(s, 'dealer-0'), false);
+  revealCard(s, 'board-0');
+  revealCard(s, 'board-1');
+  assert.equal(s.flopResult, null);
+  assert.equal(s.bankroll, 0);
+  assert.equal(s.net, 0);
+  s = JSON.parse(JSON.stringify(s));
+  revealCard(s, 'board-2');
+  assert.equal(s.phase, 'decision');
+  assert.equal(s.bankroll, 40100);
+  assert.equal(s.net, 40000);
+  assert.equal(s.history.length, 0);
+  assert.equal(s.result, null);
+  s = JSON.parse(JSON.stringify(s));
+  revealStage(s);
+  assert.equal(s.bankroll, 40100);
+  decide(s, 'check');
+  revealStage(s);
+  decide(s, 'fold');
+  revealStage(s);
+  assert.deepEqual(entry(s.result, 'flop'), s.flopResult);
+  assert.equal(s.result.returned, 40100);
+  assert.equal(s.history[0].net, 39800);
+  assert.equal(s.net, 39800);
+  assert.equal(s.bankroll, 40100);
+  nextHand(s);
+  assert.equal(s.flopResult, null);
+  repeatBets(s);
+  assert.equal(s.bets.flop, 100);
+});
+test('a losing Flop Draw stays lost when the turn and river make a straight', () => {
+  const s = createSession();
+  const hand = round('2S 7H', '3S 4H', 'AC TD 8C 9D JS');
+  placeBet(s, 'ante', 100);
+  placeBet(s, 'flop', 100);
+  startHand(s, hand);
+  revealStage(s);
+  decide(s, '4');
+  revealStage(s);
+  assert.equal(s.flopResult.returned, 0);
+  assert.equal(s.net, -100);
+  assert.equal(s.bankroll, 99300);
+  decide(s, 'continue');
+  revealStage(s);
+  decide(s, 'continue');
+  revealStage(s);
+  assert.equal(s.result.player.name, 'Straight');
+  assert.equal(entry(s.result, 'flop').net, -100);
+  assert.equal(s.net, s.result.net);
+  assert.equal(s.bankroll, 100000 + s.result.net);
+});
+test('paired Ante and Odds, undo and double, and opening-wager limits', () => {
   const s = createSession();
   placeBet(s, 'ante', 2500);
   assert.equal(betTotal(s), 5000);
-  assert.equal(reserve(s), 10000);
   placeBet(s, 'odds', 500);
   assert.equal(s.bets.ante, 3000);
   undoBet(s);
   assert.equal(s.bets.odds, 2500);
-  placeBet(s, 'pocket', 100);
+  assert.throws(() => placeBet(s, 'pocket', 100), /Unknown bet/);
+  placeBet(s, 'flop', 100);
   doubleBets(s);
   assert.equal(s.bets.ante, 5000);
-  assert.equal(s.bets.pocket, 200);
+  assert.equal(s.bets.flop, 200);
   undoBet(s);
   assert.equal(s.bets.ante, 2500);
   const before = JSON.stringify(s);
@@ -152,9 +236,12 @@ test('paired Ante and Odds, undo and double, and the 4× reserve', () => {
   assert.equal(JSON.stringify(s), before);
   assert.throws(() => editBankroll(s, 100));
   clearBets(s);
-  editBankroll(s, 600);
+  editBankroll(s, 200);
   placeBet(s, 'ante', 100);
   assert.throws(() => placeBet(s, 'trips', 100));
+  assert.throws(() => doubleBets(s));
+  startHand(s, winningPair());
+  assert.equal(s.bankroll, 0);
 });
 test('preflop raise path prevents early card access, extra Play bets, and premature settlement', () => {
   const s = createSession(); placeBet(s, 'ante', 100); startHand(s, winningPair());

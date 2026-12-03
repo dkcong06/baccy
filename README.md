@@ -4,7 +4,9 @@ A local, play-money casino with Baccarat, Heads-Up Hold’em, Blackjack, and Swi
 
 Use the game selector at the top of any table. The routes are `/` for Baccarat, `/holdem.html` for Heads-Up Hold’em, `/blackjack.html` for Blackjack, and `/switchyard.html` for Switchyard. Each game keeps its own unfinished round and history. **Game Total** shows that game's profit or loss. **Session Total** combines the profit or loss across all four games. Both totals come from saved game results. Card faces use black spades, red hearts, blue diamonds, and green clubs. See the rules and payouts for [Hold’em](HOLDEM.md), [Blackjack](BLACKJACK.md), and [Switchyard](SWITCHYARD.md). The instructions below cover baccarat.
 
-**Edit** on any table changes the shared balance. Undealt bets and any pending Hold’em Play reserve stay available to the table that needs them. **Reset** restores the shared balance to $1,000 and clears every game’s bets, unfinished rounds, and history after confirmation.
+**Edit** on any table changes the shared balance. During a Blackjack or Hold’em decision, **Add chips** tops up the balance in play money without affecting Game Total or Session Total. Undealt bets stay available to the table where they were placed. **Reset** restores the shared balance to $1,000 and clears every game’s bets, unfinished rounds, and history after confirmation.
+
+In Hold’em, Flop Draw checks your two hole cards and the three flop cards. The payout reaches the shared bankroll when the flop finishes revealing, so it can fund Play.
 
 On upgrade, an existing shared save keeps its bankroll and table sessions. Balances from legacy separate saves are added together once when the shared save is first written. A fresh browser starts with $1,000. Shared bankroll updates use browser locks so open tabs cannot spend the same chips.
 
@@ -101,7 +103,7 @@ Casino variants differ; the selected payout table above is also available in **R
 - `src/cards.js`: shared card art for Hold’em and Blackjack.
 - `src/blackjack-engine.js`, `src/blackjack-session.js`, `src/blackjack-app.js`: Blackjack rules, round state, and interface. See `test/blackjack.test.js` for deterministic rule and payout cases.
 - `src/shared-bankroll.js`: shared balance, per-table reservations, storage, and global reset.
-- `test/holdem.test.js`: all 2,598,960 five-card category counts, kicker comparisons, qualification, side bets, fold behavior, each raise path, reserve accounting, and saved-hand recovery.
+- `test/holdem.test.js`: exact poker category and Flop Draw counts across all 2,598,960 five-card hands, kicker comparisons, qualification, side bets, fold behavior, each raise path, opening-wager accounting, and saved-hand recovery.
 
 `npm run lint` uses Node's built-in syntax checker on all JavaScript files, `npm test` uses Node's built-in test runner, and `npm run build` copies the static application to `dist/`. These run inside the Docker build. The games run without external JavaScript dependencies, fonts, or network requests to external services. Rules links only leave the app when clicked.
 

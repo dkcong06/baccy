@@ -144,3 +144,17 @@ test('split aces may be re-split but never hit or doubled, with a four-hand cap'
   assert.deepEqual(state.round.hands[1].cards.map(c => c.rank), [1, 10]);
   assert.equal(state.round.result.entries[1].returned, 2000);
 });
+
+test('an eligible ace re-split waits for the decision when the balance is empty', () => {
+  const state = setup([1, 1, 10, 7, 1, 10, 9, 8]);
+  state.bankroll = 2000;
+  startRound(state);
+  play(state, 'split');
+  assert.equal(state.phase, 'player');
+  assert.equal(state.round.active, 0);
+  assert.deepEqual(actions(state), ['stand']);
+  assert.deepEqual(actions(state, { ignoreFunds: true }), ['stand', 'split']);
+  state.bankroll += 1000;
+  play(state, 'split');
+  assert.equal(state.round.hands.length, 3);
+});

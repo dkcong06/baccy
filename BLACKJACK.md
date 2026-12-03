@@ -6,6 +6,8 @@ Open **http://localhost:8080/blackjack.html** or choose **Blackjack** in the gam
 
 Select a chip and tap **Blackjack** to place a main wager. You can also tap **In-Between** to add a side wager. **Deal hand** shows both player cards and the dealer’s upcard. Choose from the actions shown for the active hand. Cards peel open in place one at a time. The dealer’s hole card appears when the dealer’s hand is revealed. Card slots have a consistent size, and wide card rows and split hands can scroll horizontally. With reduced motion enabled, cards appear immediately. After the round, **Round payouts** shows the stake, return, and net for each hand and the side bet.
 
+During your turn, click **Add chips** beside the shared bankroll to fund an eligible double or split. The dialog suggests the shortfall. Confirm the amount, then choose your move.
+
 The betting spots and hand actions sit below the cards. **New shoe** prepares a fresh six-deck shoe for the next deal. It’s available before the deal or after settlement and preserves your bets, balance, and history.
 
 The browser shuffles each new shoe and saves the remaining cards between hands.

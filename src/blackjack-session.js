@@ -134,11 +134,11 @@ function canSplit(state, hand) {
     blackjackValue(first) === blackjackValue(second);
 }
 
-export function actions(state) {
+export function actions(state, { ignoreFunds = false } = {}) {
   if (state.phase !== 'player') return [];
   const hand = state.round.hands[state.round.active];
   const twoCards = hand.cards.length === 2;
-  const canFund = state.bankroll >= hand.stake;
+  const canFund = ignoreFunds || state.bankroll >= hand.stake;
   const options = hand.splitAces ? ['stand'] : ['hit', 'stand'];
   if (twoCards && !hand.splitAces && canFund) options.push('double');
   if (canFund && canSplit(state, hand)) options.push('split');
@@ -149,7 +149,7 @@ export function actions(state) {
 function prepareHand(state) {
   const hand = state.round.hands[state.round.active];
   if (hand.cards.length === 1 && !takeCard(state, hand.cards)) return false;
-  if (handTotal(hand.cards).total === 21 || (hand.splitAces && !actions(state).includes('split'))) {
+  if (handTotal(hand.cards).total === 21 || (hand.splitAces && !canSplit(state, hand))) {
     hand.status = 'stood';
     return false;
   }

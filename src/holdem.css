@@ -132,7 +132,7 @@
   padding: 2px 5px; border-width: 1px; font-size: 11px; white-space: nowrap;
 }
 .spot-trips { grid-area: 1 / 1; --spot-color: #f3ad66; }
-.spot-pocket { grid-area: 1 / 3; --spot-color: #e7d67d; }
+.spot-flop { grid-area: 1 / 3; --spot-color: #e7d67d; }
 .spot-ante { grid-area: 2 / 1; --spot-color: #e18377; }
 .spot-odds { grid-area: 2 / 3; --spot-color: #82c4df; }
 .spot-play { grid-area: 3 / 1; --spot-color: #e18377; }
@@ -169,7 +169,7 @@
 
 .holdem-paytables {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.33fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
   gap: 14px;
   padding: 12px;
@@ -179,7 +179,8 @@
 }
 .payout-card h3 { font-size: 14px; margin: 0 0 4px; color: var(--payout-color); }
 .payout-card.trips { --payout-color: #f3ad66; }
-.payout-card.pocket { --payout-color: #e7d67d; }
+.payout-card.flop { --payout-color: #e7d67d; grid-column: 1 / -1; }
+.payout-card.flop td { white-space: nowrap; }
 .payout-card.odds { --payout-color: #94d6ef; }
 .payout-card table, .settlement table { width: 100%; border-collapse: collapse; text-align: left; }
 .payout-card th, .payout-card td { padding: 1px 0; border-bottom: 1px solid #d0e6c922; }
@@ -198,6 +199,8 @@
 .holdem .wallet strong, .wager-summary strong { font: 25px Georgia, serif; }
 .wager-summary { justify-self: end; display: grid; text-align: right; gap: 2px; }
 .wager-summary small { color: var(--muted); }
+.wager-summary small.positive { color: #b3d7a7; }
+.wager-summary small.negative { color: #e0a08b; }
 .holdem .bottom-panel { padding: 7px 12px; gap: 16px; grid-template-columns: minmax(0, 1fr) 222px; }
 .holdem .history-panel { display: flex; align-items: center; gap: 12px; }
 .holdem .section-label { flex: 0 0 auto; margin: 0; gap: 6px; }
@@ -272,8 +275,6 @@
   .holdem .felt-inner { grid-template-columns: minmax(0, 1fr); }
   .card-layout { --card-width: 68px; }
   .card-zone { grid-template-columns: minmax(0, 1fr); padding-block: 10px; }
-  .holdem-paytables { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .payout-card.odds, .payout-note { grid-column: 1 / -1; }
   .wager-and-actions { border-left: 0; border-top: 1px solid #d0e6c92e; padding: 12px 0 0; }
   .holdem .control-dock { margin-block: 12px; }
   .wager-summary { grid-row: 2; }
